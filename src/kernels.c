@@ -33,3 +33,17 @@ void kernel(const Job *job, Range r) {
         }
     }
 }
+/* After workers finish, merge adjacent sorted runs in balanced rounds. */
+void finish_sort(const Job *job, int workers) {
+    if (job->task != SORT) return;
+    size_t total = (size_t)workers;
+    for (size_t step = 1; step < total; step *= 2) {
+        for (size_t i = 0; i + step < total; i += 2 * step) {
+            size_t end = i + 2 * step < total ? i + 2 * step : total;
+            Range left = partition(job->n, workers, (int)i);
+            Range right = partition(job->n, workers, (int)(i + step));
+            Range last = partition(job->n, workers, (int)end - 1);
+            merge(job->out, job->scratch, left.lo, right.lo, last.hi);
+        }
+    }
+}
