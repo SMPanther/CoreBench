@@ -7,15 +7,90 @@ How much faster can four workers multiply two matrices or sort five million inte
 
 ## Build and run
 
-Use a Linux terminal with GCC, Make and Python 3. GitHub Codespaces works from a Windows laptop. From the directory containing the `Makefile`, run:
+CoreBench uses Linux processes, pipes, POSIX threads and CPU affinity. Choose your environment below, then run the [first example](#first-run).
+
+### Windows with desktop VS Code and WSL 2
+
+This runs CoreBench on your laptop. VS Code opens the same Windows project folder, and Debian supplies the Linux compiler and runtime.
+
+1. **Windows PowerShell — install the tools once.** If you already use VS Code, skip its install command. Run the WSL install command in **PowerShell as administrator**. If `wsl -l -v` already lists Debian or Ubuntu with version 2, use that distribution and skip its installation.
+
+   ```powershell
+   winget install --id Microsoft.VisualStudioCode -e
+   wsl --install -d Debian
+   ```
+
+   Restart Windows if prompted. Launch Debian with `wsl -d Debian` and create a Linux username and password when asked. If installation reports `HCS_E_HYPERV_NOT_INSTALLED`, check **Task Manager → Performance → CPU → Virtualization** and enable **Virtual Machine Platform** in Windows Features. Restart after enabling it. If both are enabled and the error persists after a restart, run `bcdedit /enum '{current}' | findstr /i hypervisorlaunchtype` in administrator PowerShell. If it reports `Off`, use `bcdedit /set '{current}' hypervisorlaunchtype Auto` and restart. For other results, follow [Microsoft’s WSL troubleshooting guide](https://learn.microsoft.com/windows/wsl/troubleshooting).
+
+2. **VS Code — open the project in WSL.** Install the Microsoft **WSL** extension from Extensions, or run `code --install-extension ms-vscode-remote.remote-wsl` in Windows PowerShell. Open your existing folder (for example, `C:\VS Code\CoreBench`), press **Ctrl+Shift+P**, select **WSL: Reopen Folder in WSL**, then choose **Terminal → New Terminal**. The lower-left corner should show WSL and your distribution. [VS Code WSL guide](https://code.visualstudio.com/docs/remote/wsl)
+
+3. **WSL terminal — install the project dependencies.** Run:
+
+   ```bash
+   sudo apt update && sudo apt install -y build-essential python3 git
+   ```
+
+   If you opened Debian directly from PowerShell, switch to the project with `cd "/mnt/c/VS Code/CoreBench"`. If you are starting with a fresh clone, run the two clone commands in the Linux section instead. Continue to [First run](#first-run).
+
+   After the initial build, you can also launch a demo from the regular VS Code **PowerShell** terminal:
+
+   ```powershell
+   cd "C:\VS Code\CoreBench"
+   wsl -d Debian ./bench matrix --size 8 --mode thread --animate
+   ```
+
+   Substitute `Ubuntu` if that is the distribution you installed.
+
+### Linux
+
+Install GCC, GNU Make, Git and Python 3 using your distribution’s package manager. On **Debian or Ubuntu**:
 
 ```bash
-make
-./bench cpus
+sudo apt update && sudo apt install -y build-essential python3 git
+```
+
+On **Fedora**:
+
+```bash
+sudo dnf install -y gcc make git python3
+```
+
+For a fresh checkout:
+
+```bash
+git clone https://github.com/SMPanther/CoreBench.git
+cd CoreBench
+```
+
+For an existing clone, open a terminal in the repository root. Continue to [First run](#first-run).
+
+### GitHub Codespaces
+
+Open the GitHub repository, select **Code → Codespaces**, and open your existing codespace or create one on `main`. A browser and a GitHub account are enough. To use desktop VS Code, install the **GitHub Codespaces** extension, sign in and select **Codespaces: Connect to Codespace** from the command palette. [GitHub’s desktop setup guide](https://docs.github.com/en/codespaces/developing-in-a-codespace/using-github-codespaces-in-visual-studio-code)
+
+In the **Codespace terminal**, check the tools and the project directory:
+
+```bash
+cd /workspaces/CoreBench
+gcc --version
+make --version
+python3 --version
+```
+
+If a tool is missing in the Debian/Ubuntu image, use the `apt` command in the Linux section. A codespace has its own checkout. To update an existing clean checkout, run `git switch main && git pull --ff-only origin main` here, even if you already pulled on your laptop.
+
+### First run
+
+From the Linux, WSL or Codespace terminal, in the directory containing the `Makefile`:
+
+```bash
+make && ./bench cpus
 ./bench matrix --example --mode all --trace --dump
 ```
 
-The built-in 2 × 2 example produces `values 19 22 43 50`. With `--trace`, process workers show distinct process IDs. Thread workers share a process ID and have distinct thread IDs. Each trace also shows the CPU that ran the worker.
+The built-in 2 × 2 example produces `values 19 22 43 50`. Look for `verification=pass` in both parallel modes. With `--trace`, process workers show distinct process IDs. Thread workers share a process ID and have distinct thread IDs. To run the test suites, see [Tests](#tests).
+
+If `make` reports **no makefile found**, run `pwd` and `git status -sb`. Open the CoreBench repository root and update a clean `main` checkout with `git pull --ff-only origin main`. A successful build creates `./bench`.
 
 ## How the three modes work
 
@@ -29,22 +104,26 @@ Workers are pinned to CPUs from the affinity mask available to the program. Use 
 
 ## Watch the workers
 
+Run the animations directly in an interactive terminal. `stty size` prints **rows then columns**. The 8 × 8 matrix needs at least **15 rows and 51 columns**. If you see `block mode=...` lines, enlarge the terminal. For a 10-row terminal, try `./bench matrix --size 3 --mode thread --animate`. The sort view also needs vertical space for its workers. Use a taller terminal or set `--workers 2` when two CPUs are available.
+
 **Matrix multiplication.** Run both commands to compare an 8 × 8 output grid. Each color identifies a worker’s rows. When a block finishes, a diagonal sweep reveals its values. The order can change between runs.
 
 ```bash
-./bench matrix --size 8 --workers 4 --mode process --animate
-./bench matrix --size 8 --workers 4 --mode thread --animate
+./bench matrix --size 8 --mode process --animate
+./bench matrix --size 8 --mode thread --animate
 ```
 
-**Merge sort.** In the 12-number example, four workers each sort three numbers. Watch the first merge round turn four sorted chunks into two, then follow the final merge into one sorted array.
+**Merge sort.** In the 12-number example, each available worker sorts its chunk. On a two-CPU codespace, each worker gets six numbers. Follow the coordinator as it merges neighboring chunks into one sorted array.
 
 ```bash
-./bench sort --example --workers 4 --mode thread --animate
+./bench sort --example --mode thread --animate
 ```
+
+Example output with two workers:
 
 ```text
 sorted 2 3 7 7 14 16 19 24 29 31 38 42
-result mode=thread workers=4 verification=pass
+result mode=thread workers=2 verification=pass
 ```
 
 The animations replay completed work at a readable pace. Run without `--animate` to measure performance.
