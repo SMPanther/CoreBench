@@ -1,132 +1,175 @@
 # CoreBench
 
-**Parallel matrix multiplication and merge sort in C on Linux**  
+**Matrix multiplication and merge sort across Linux CPU cores**  
 University of Central Punjab · CSCS3551 Operating Systems Lab · Project 5
 
-How much faster can four workers multiply two matrices or sort five million integers? CoreBench runs the same input in three modes: a single serial worker, forked processes and POSIX threads. It reports elapsed time and checks every parallel output element against the serial result.
+CoreBench runs the same input three ways: on one thread, in child processes, and on worker threads. It times each run and checks every parallel result against the serial answer.
 
-## Build and run
+![Completed 8 by 8 matrix. Eight color-coded workers each own a row, and all 64 cells pass verification.](docs/screenshots/matrix-8x8.png)
 
-CoreBench uses Linux processes, pipes, POSIX threads and CPU affinity. Choose your environment below, then run the [first example](#first-run).
+*An 8 × 8 run on eight workers. Match a row’s color to its worker on the right. The last line confirms the result passed.*
 
-### Windows with desktop VS Code and WSL 2
+[Set up](#set-up) · [First run](#first-run) · [Animations](#animations) · [Troubleshooting](#troubleshooting) · [Benchmark results](#benchmark-results)
 
-This runs CoreBench on your laptop. VS Code opens the same Windows project folder, and Debian supplies the Linux compiler and runtime.
+## Set up
 
-1. **Windows PowerShell — install the tools once.** If you already use VS Code, skip its install command. Run the WSL install command in **PowerShell as administrator**. If `wsl -l -v` already lists Debian or Ubuntu with version 2, use that distribution and skip its installation.
+Open the instructions for the environment where you want CoreBench to run.
 
-   ```powershell
-   winget install --id Microsoft.VisualStudioCode -e
-   wsl --install -d Debian
-   ```
+<details>
+<summary><strong>Windows laptop · VS Code + Debian (WSL 2)</strong></summary>
 
-   Restart Windows if prompted. Launch Debian with `wsl -d Debian` and create a Linux username and password when asked. If installation reports `HCS_E_HYPERV_NOT_INSTALLED`, check **Task Manager → Performance → CPU → Virtualization** and enable **Virtual Machine Platform** in Windows Features. Restart after enabling it. If both are enabled and the error persists after a restart, run `bcdedit /enum '{current}' | findstr /i hypervisorlaunchtype` in administrator PowerShell. If it reports `Off`, use `bcdedit /set '{current}' hypervisorlaunchtype Auto` and restart. For other results, follow [Microsoft’s WSL troubleshooting guide](https://learn.microsoft.com/windows/wsl/troubleshooting).
+**1. Install Debian once.** In **PowerShell as administrator**, run:
 
-2. **VS Code — open the project in WSL.** Install the Microsoft **WSL** extension from Extensions, or run `code --install-extension ms-vscode-remote.remote-wsl` in Windows PowerShell. Open your existing folder (for example, `C:\VS Code\CoreBench`), press **Ctrl+Shift+P**, select **WSL: Reopen Folder in WSL**, then choose **Terminal → New Terminal**. The lower-left corner should show WSL and your distribution. [VS Code WSL guide](https://code.visualstudio.com/docs/remote/wsl)
+```powershell
+wsl --install -d Debian
+```
 
-3. **WSL terminal — install the project dependencies.** Run:
+Restart Windows if prompted. When Debian asks for a UNIX username and password, create them. The password stays hidden while you type. If Debian already appears as version 2 in `wsl -l -v`, continue to step 2.
 
-   ```bash
-   sudo apt update && sudo apt install -y build-essential python3 git
-   ```
+**2. Open the project in VS Code.** If you need the editor, install it with `winget install --id Microsoft.VisualStudioCode -e`. Open your CoreBench folder and choose **Terminal → New Terminal**. At the Windows `PS ...>` prompt, run:
 
-   If you opened Debian directly from PowerShell, switch to the project with `cd "/mnt/c/VS Code/CoreBench"`. If you are starting with a fresh clone, run the two clone commands in the Linux section instead. Continue to [First run](#first-run).
+```powershell
+wsl -d Debian
+```
 
-   After the initial build, you can also launch a demo from the regular VS Code **PowerShell** terminal:
-
-   ```powershell
-   cd "C:\VS Code\CoreBench"
-   wsl -d Debian ./bench matrix --size 8 --mode thread --animate
-   ```
-
-   Substitute `Ubuntu` if that is the distribution you installed.
-
-### Linux
-
-Install GCC, GNU Make, Git and Python 3 using your distribution’s package manager. On **Debian or Ubuntu**:
+**3. Install the build tools.** At the Debian **`$` prompt**, run:
 
 ```bash
 sudo apt update && sudo apt install -y build-essential python3 git
 ```
 
-On **Fedora**:
+**4. Open your existing project folder.** For a Windows checkout at `C:\VS Code\CoreBench`, use:
+
+```bash
+cd "/mnt/c/VS Code/CoreBench"
+```
+
+For a fresh checkout, run `git clone https://github.com/SMPanther/CoreBench.git` and then `cd CoreBench` instead. Continue to **First run** below.
+
+*For a VS Code window that opens Linux terminals automatically, install Microsoft’s WSL extension and choose **WSL: Reopen Folder in WSL** from the command palette.* [VS Code WSL guide](https://code.visualstudio.com/docs/remote/wsl)
+
+</details>
+
+<details>
+<summary><strong>Linux laptop or desktop · Debian, Ubuntu or Fedora</strong></summary>
+
+**1. Install GCC, Make, Python 3 and Git.** Choose the command for your distribution.
+
+Debian or Ubuntu:
+
+```bash
+sudo apt update && sudo apt install -y build-essential python3 git
+```
+
+Fedora:
 
 ```bash
 sudo dnf install -y gcc make git python3
 ```
 
-For a fresh checkout:
+**2. Open the repository.** For a new checkout:
 
 ```bash
 git clone https://github.com/SMPanther/CoreBench.git
 cd CoreBench
 ```
 
-For an existing clone, open a terminal in the repository root. Continue to [First run](#first-run).
+If you already have a clone, open a terminal in its CoreBench folder. Continue to **First run** below.
 
-### GitHub Codespaces
+</details>
 
-Open the GitHub repository, select **Code → Codespaces**, and open your existing codespace or create one on `main`. A browser and a GitHub account are enough. To use desktop VS Code, install the **GitHub Codespaces** extension, sign in and select **Codespaces: Connect to Codespace** from the command palette. [GitHub’s desktop setup guide](https://docs.github.com/en/codespaces/developing-in-a-codespace/using-github-codespaces-in-visual-studio-code)
+<details>
+<summary><strong>GitHub Codespaces · run in the cloud</strong></summary>
 
-In the **Codespace terminal**, check the tools and the project directory:
+**1. Open a codespace.** On the GitHub repository, choose **Code → Codespaces**. Open your existing codespace or create one on `main`. To use desktop VS Code, install the **GitHub Codespaces** extension and choose **Codespaces: Connect to Codespace**.
+
+**2. Open Terminal → New Terminal.** An existing codespace has its own copy of the repo. From a clean checkout, bring it up to date:
 
 ```bash
 cd /workspaces/CoreBench
-gcc --version
-make --version
-python3 --version
+git switch main && git pull --ff-only origin main
 ```
 
-If a tool is missing in the Debian/Ubuntu image, use the `apt` command in the Linux section. A codespace has its own checkout. To update an existing clean checkout, run `git switch main && git pull --ff-only origin main` here, even if you already pulled on your laptop.
+The terminal needs GCC, Make and Python 3. If a command is missing in a Debian or Ubuntu codespace, run `sudo apt update && sudo apt install -y build-essential python3 git`. Continue to **First run** below.
 
-### First run
+</details>
 
-From the Linux, WSL or Codespace terminal, in the directory containing the `Makefile`:
+## First run
+
+From the **Linux, Debian/WSL or Codespaces terminal**, in the folder containing `Makefile`:
 
 ```bash
 make && ./bench cpus
 ./bench matrix --example --mode all --trace --dump
 ```
 
-The built-in 2 × 2 example produces `values 19 22 43 50`. Look for `verification=pass` in both parallel modes. With `--trace`, process workers show distinct process IDs. Thread workers share a process ID and have distinct thread IDs. To run the test suites, see [Tests](#tests).
+**What success looks like:** the process and thread results both say `verification=pass`, and the final line reads `values 19 22 43 50`. With `--trace`, you can see a separate process ID for each child. Threads share a process ID and have distinct thread IDs.
 
-If `make` reports **no makefile found**, run `pwd` and `git status -sb`. Open the CoreBench repository root and update a clean `main` checkout with `git pull --ff-only origin main`. A successful build creates `./bench`.
+## Animations
 
-## How the three modes work
+**Start small.** This matrix fits a terminal with 10 rows and 51 columns. The screenshot shows three available workers, each computing one row. CoreBench chooses the worker count for your machine.
 
-| Mode | Matrix multiplication | Merge sort |
-| --- | --- | --- |
-| `serial` | One worker computes all output rows using a transposed second matrix. | One worker sorts the array and supplies the reference result. |
-| `process` | Each child computes a block of rows and sends the values back to the parent through its pipe. | Children return sorted chunks through pipes. The parent merges neighboring chunks in rounds. |
-| `thread` | Each thread writes to its own output rows. A mutex protects the shared progress counter. | Threads sort disjoint chunks in shared memory. The coordinator synchronizes the workers and merges the completed chunks. |
+```bash
+./bench matrix --size 3 --mode thread --animate
+```
 
-Workers are pinned to CPUs from the affinity mask available to the program. Use `./bench cpus` to see that list. Omit `--workers` to let CoreBench choose a count that fits the workload and the available CPUs.
+![Compact 3 by 3 terminal demo. Three workers complete nine cells and verification passes.](docs/screenshots/matrix-3x3.webp)
 
-## Watch the workers
-
-Run the animations directly in an interactive terminal. `stty size` prints **rows then columns**. The 8 × 8 matrix needs at least **15 rows and 51 columns**. If you see `block mode=...` lines, enlarge the terminal. For a 10-row terminal, try `./bench matrix --size 3 --mode thread --animate`. The sort view also needs vertical space for its workers. Use a taller terminal or set `--workers 2` when two CPUs are available.
-
-**Matrix multiplication.** Run both commands to compare an 8 × 8 output grid. Each color identifies a worker’s rows. When a block finishes, a diagonal sweep reveals its values. The order can change between runs.
+**Compare processes and threads.** Enlarge the terminal to at least **15 rows × 51 columns**, then run these one at a time. Both modes compute the same matrix. The order in which the colored row blocks appear can vary.
 
 ```bash
 ./bench matrix --size 8 --mode process --animate
 ./bench matrix --size 8 --mode thread --animate
 ```
 
-**Merge sort.** In the 12-number example, each available worker sorts its chunk. On a two-CPU codespace, each worker gets six numbers. Follow the coordinator as it merges neighboring chunks into one sorted array.
+**Follow a merge sort.** Each worker first sorts its chunk of the 12-number example. The coordinator then merges neighboring chunks until one sorted array remains.
 
 ```bash
 ./bench sort --example --mode thread --animate
 ```
 
-Example output with two workers:
+Expected final array: `2 3 7 7 14 16 19 24 29 31 38 42`. For performance measurements, run without `--animate`. [Animation guide](docs/animation.md)
 
-```text
-sorted 2 3 7 7 14 16 19 24 29 31 38 42
-result mode=thread workers=2 verification=pass
-```
+## Troubleshooting
 
-The animations replay completed work at a readable pace. Run without `--animate` to measure performance.
+| What you see | What to do |
+| --- | --- |
+| **“WSL has no installed distributions”** | In Windows PowerShell, run `wsl --install -d Debian`. Finish the UNIX account setup. On later runs, open Debian with `wsl -d Debian`. |
+| **“The requested operation requires elevation”** | For Windows setup commands, open **Start → PowerShell → Run as administrator**. Resume the build in your regular Debian terminal afterward. |
+| **`HCS_E_HYPERV_NOT_INSTALLED`** | Follow the Windows virtualization checks directly below this table. |
+| **`make: ... no makefile found`**, followed by **`./bench: No such file or directory`** | Run `pwd` and `ls Makefile`. Open the project root. If your clean `main` checkout is old, run `git pull --ff-only origin main` in **that terminal**, then `make`. |
+| **`make` or `gcc` says “command not found”** | Check that the prompt is Linux `$`. Install the build tools for your distribution under **Set up**, then run `make` again. |
+| **`block mode=...` and `verification=pass`, but no moving colors** | Run `stty size` directly in the interactive terminal. It prints **rows first**. A result of `10 118` fits the 3 × 3 demo. For 8 × 8, drag the terminal’s top edge upward until the first number reaches 15. |
+| **Four workers requested on a two-CPU codespace** | Run `./bench cpus`. Omit `--workers` to let CoreBench choose, or use `--workers 2` when two CPUs and at least two work items are available. |
+
+<details>
+<summary><strong>Windows virtualization checks for HCS_E_HYPERV_NOT_INSTALLED</strong></summary>
+
+1. Open **Task Manager → Performance → CPU**. If **Virtualization** says **Disabled**, enable virtualization in your laptop’s BIOS/UEFI using the manufacturer’s instructions.
+2. In **PowerShell as administrator**, check the Windows feature:
+
+   ```powershell
+   (Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform).State
+   ```
+
+   If disabled, run `dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart`. Save your work and **restart Windows**.
+3. If both settings are enabled and the error persists after a restart, check the boot setting in **administrator PowerShell**:
+
+   ```powershell
+   bcdedit /enum '{current}' | findstr /i hypervisorlaunchtype
+   ```
+
+   On the project laptop this returned **Off**. If yours also says **Off**, run `bcdedit /set '{current}' hypervisorlaunchtype Auto`, **restart Windows**, then retry `wsl --install -d Debian`. For any other result, use [Microsoft’s WSL troubleshooting guide](https://learn.microsoft.com/windows/wsl/troubleshooting).
+
+</details>
+
+## How the workers share the work
+
+| Mode | Matrix multiplication | Merge sort |
+| --- | --- | --- |
+| Serial | One worker computes every row using a transposed second matrix. | One worker sorts the full array to produce the reference answer. |
+| Processes | Each child returns completed rows to the parent through a pipe. | Children send sorted chunks to the parent for merging. |
+| Threads | Threads write separate rows into shared memory. A mutex protects the progress count. | Threads sort separate chunks in shared buffers. The coordinator synchronizes the workers and merges the chunks. |
 
 ## Benchmark results
 
