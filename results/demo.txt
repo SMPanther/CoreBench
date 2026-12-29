@@ -1,0 +1,14 @@
+online=9 available=9 ids=0,1,2,3,4,5,6,7,8
+run task=matrix n=2 seed=42 online=9 available=9
+result mode=serial workers=1 seconds=0.000000140 verification=reference
+worker mode=serial id=0 pid=206 tid=206 cpu=4
+result mode=process workers=2 seconds=0.001493565 verification=pass
+worker mode=process id=0 pid=207 tid=207 cpu=0
+worker mode=process id=1 pid=208 tid=208 cpu=1
+result mode=thread workers=2 seconds=0.001260807 verification=pass
+worker mode=thread id=0 pid=206 tid=209 cpu=0
+worker mode=thread id=1 pid=206 tid=210 cpu=1
+progress completed=2 total=2
+values 19 22 43 50
+mutex=off expected=2 observed=1
+mutex=on expected=2 observed=2

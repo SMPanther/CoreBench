@@ -1,5 +1,14 @@
-#include "bench.h"
+#include "animation.h"
 #include <string.h>
+
+static void (*on_matrix_block)(const Job *, Range);
+
+void observe_matrix_blocks(void (*observer)(const Job *, Range)) {
+    on_matrix_block = observer;
+}
+
+static SortObserver sort_observer;
+void observe_sort(SortObserver observer) { sort_observer = observer; }
 
 static void merge(int *values, int *scratch, size_t lo, size_t mid, size_t hi) {
     size_t left = lo, right = mid, dest = lo;
@@ -11,17 +20,19 @@ static void merge(int *values, int *scratch, size_t lo, size_t mid, size_t hi) {
     while (right < hi) scratch[dest++] = values[right++];
     memcpy(values + lo, scratch + lo, (hi - lo) * sizeof *values);
 }
-static void merge_sort(int *values, int *scratch, size_t lo, size_t hi) {
+static void merge_sort(int *values, int *scratch, size_t lo, size_t hi, size_t origin) {
     if (hi - lo < 2) return;
     size_t mid = lo + (hi - lo) / 2;
-    merge_sort(values, scratch, lo, mid);
-    merge_sort(values, scratch, mid, hi);
+    merge_sort(values, scratch, lo, mid, origin);
+    merge_sort(values, scratch, mid, hi, origin);
     merge(values, scratch, lo, mid, hi);
+    if (sort_observer) sort_observer(LOCAL_MERGE, origin, lo, mid, hi, values);
 }
 void kernel(const Job *job, Range r) {
     if (job->task == SORT) {
         memcpy(job->out + r.lo, job->a + r.lo, (r.hi - r.lo) * sizeof(int));
-        merge_sort(job->out, job->scratch, r.lo, r.hi);
+        merge_sort(job->out, job->scratch, r.lo, r.hi, r.lo);
+        if (sort_observer) sort_observer(CHUNK_DONE, r.lo, r.lo, r.lo, r.hi, job->out);
         return;
     }
     for (size_t i = r.lo; i < r.hi; ++i) {
@@ -32,6 +43,7 @@ void kernel(const Job *job, Range r) {
             job->out[i * job->n + j] = sum;
         }
     }
+    if (on_matrix_block) on_matrix_block(job,r);
 }
 /* After workers finish, merge adjacent sorted runs in balanced rounds. */
 void finish_sort(const Job *job, int workers) {
@@ -44,6 +56,7 @@ void finish_sort(const Job *job, int workers) {
             Range right = partition(job->n, workers, (int)(i + step));
             Range last = partition(job->n, workers, (int)end - 1);
             merge(job->out, job->scratch, left.lo, right.lo, last.hi);
+            if (sort_observer) sort_observer(FINAL_MERGE, left.lo, left.lo, right.lo, last.hi, job->out);
         }
     }
 }
