@@ -41,5 +41,11 @@ class ProcessChecks(unittest.TestCase):
         self.assertIn("pipe", result.stderr)
         self.assertIn("children_left=no", result.stdout)
 
+    def test_sorted_chunks_with_duplicates(self):
+        for count in (1, 17, 100, 257):
+            with self.subTest(count=count):
+                out = subprocess.check_output([self.exe,"sort",str(count)],text=True,timeout=30)
+                self.assertIn("PASS",out)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
