@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Umer Iqbal",
+    "github": "SMPanther",
+    "module": "C",
+    "contribution": "Serial reference, CPU affinity, CLI, optional terminal animations, tests, benchmark data and report integration."
+  },
+  {
+    "name": "Arslan",
+    "github": "ArslanAman999",
+    "module": "A",
+    "contribution": "Process workers, pipe transfers, cleanup, process-based sorting and process tests."
+  },
+  {
+    "name": "Aliyan",
+    "github": "syedaliyan9",
+    "module": "B",
+    "contribution": "POSIX threads, mutex-protected progress, semaphore coordination, chunk sorting and the synchronization demo."
+  }
+]

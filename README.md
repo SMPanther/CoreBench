@@ -17,20 +17,6 @@ make
 
 The built-in 2 × 2 example produces `values 19 22 43 50`. With `--trace`, process workers show distinct process IDs. Thread workers share a process ID and have distinct thread IDs. Each trace also shows the CPU that ran the worker.
 
-<details>
-<summary>Running a checkout that only contains the shared and process modules?</summary>
-
-The commands above use the complete project. While the modules are being merged, run these checks from the repository root:
-
-```bash
-gcc -D_GNU_SOURCE -std=c11 -Wall -Wextra -Werror -O2 -pthread -Isrc \
-  tests/test_serial.c src/kernels.c src/common.c -o /tmp/corebench-serial
-/tmp/corebench-serial
-python3 tests/test_process.py
-```
-
-</details>
-
 ## How the three modes work
 
 | Mode | Matrix multiplication | Merge sort |
@@ -69,10 +55,10 @@ Four-worker results from the included Linux run, using GCC 14.2, nine available 
 
 | Workload | Serial | Processes | Threads | Process speedup | Thread speedup |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 200 × 200 matrix | 2.99 ms | 2.09 ms | 2.42 ms | 1.43× | 1.24× |
-| 400 × 400 matrix | 21.56 ms | 13.00 ms | 9.93 ms | 1.66× | 2.17× |
-| 800 × 800 matrix | 178.70 ms | 89.82 ms | 80.23 ms | 1.99× | 2.23× |
-| Sort 5,000,000 integers | 582.98 ms | 193.13 ms | 177.74 ms | 3.02× | 3.28× |
+| 200 × 200 matrix | 3.47 ms | 3.42 ms | 4.32 ms | 1.01× | 0.80× |
+| 400 × 400 matrix | 36.44 ms | 34.43 ms | 79.43 ms | 1.06× | 0.46× |
+| 800 × 800 matrix | 242.09 ms | 137.55 ms | 111.34 ms | 1.76× | 2.17× |
+| Sort 5,000,000 integers | 877.92 ms | 480.24 ms | 333.27 ms | 1.83× | 2.63× |
 
 To repeat the benchmark on your machine and keep the original measurements:
 
@@ -80,15 +66,16 @@ To repeat the benchmark on your machine and keep the original measurements:
 python3 tests/benchmark.py --out my-results --repeats 3
 ```
 
-The benchmark covers the distinct supported worker counts among 1, 2, 4 and the available CPU count. The complete project includes individual timings in `results/raw.csv`, medians in `results/summary.csv` and the lab report in `report/Project_5_Report.pdf`.
+The benchmark covers the distinct supported worker counts among 1, 2, 4 and the available CPU count. The [raw timings](results/raw.csv), [median timings and speedups](results/summary.csv), and [lab report](report/Project_5_Report.pdf) document the run.
 
 ## Tests
 
 ```bash
 make test
+python3 tests/test_process.py
 ```
 
-The complete suite has 10 integration tests and 6 animation tests. They cover numerical correctness, uneven work splits, CPU affinity, child cleanup, synchronization and the final values shown by the animations. To see why the progress counter needs a mutex, run `make sync_demo && ./sync_demo`. The demo forces two workers to read the same counter value and shows how one increment is lost when locking is disabled.
+The Make target runs 10 integration tests and 6 animation tests. The Python command runs 4 additional process checks. They cover numerical correctness, uneven work splits, CPU affinity, child cleanup, synchronization and the final values shown by the animations. To see why the progress counter needs a mutex, run `make sync_demo && ./sync_demo`. The demo forces two workers to read the same counter value and shows how one increment is lost when locking is disabled.
 
 ## Team
 

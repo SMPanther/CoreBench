@@ -1,0 +1,10 @@
+rm -f src/main.o src/animation.o src/sort_display.o src/common.o src/kernels.o src/process.o src/threads.o bench sync_demo
+gcc -O2 -std=c11 -Wall -Wextra -pthread -D_GNU_SOURCE  -c -o src/main.o src/main.c
+gcc -O2 -std=c11 -Wall -Wextra -pthread -D_GNU_SOURCE  -c -o src/animation.o src/animation.c
+gcc -O2 -std=c11 -Wall -Wextra -pthread -D_GNU_SOURCE  -c -o src/sort_display.o src/sort_display.c
+gcc -O2 -std=c11 -Wall -Wextra -pthread -D_GNU_SOURCE  -c -o src/common.o src/common.c
+gcc -O2 -std=c11 -Wall -Wextra -pthread -D_GNU_SOURCE  -c -o src/kernels.o src/kernels.c
+gcc -O2 -std=c11 -Wall -Wextra -pthread -D_GNU_SOURCE  -c -o src/process.o src/process.c
+gcc -O2 -std=c11 -Wall -Wextra -pthread -D_GNU_SOURCE  -c -o src/threads.o src/threads.c
+gcc  -o bench src/main.o src/animation.o src/sort_display.o src/common.o src/kernels.o src/process.o src/threads.o -pthread
+gcc -D_GNU_SOURCE -O2 -std=c11 -Wall -Wextra -pthread  -Isrc -o sync_demo tests/sync_demo.c src/common.o -pthread

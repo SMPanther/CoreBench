@@ -1,0 +1,37 @@
+python3 tests/test_suite.py
+test_01_known_product (__main__.Integration.test_01_known_product) ... ok
+test_02_uneven_matrix_against_independent_product (__main__.Integration.test_02_uneven_matrix_against_independent_product) ... ok
+test_03_sort_against_python (__main__.Integration.test_03_sort_against_python) ... ok
+test_04_invalid_input (__main__.Integration.test_04_invalid_input) ... ok
+test_05_singleton_and_minimum (__main__.Integration.test_05_singleton_and_minimum) ... ok
+test_06_cpu_affinity_and_trace (__main__.Integration.test_06_cpu_affinity_and_trace) ... ok
+test_07_large_pipe_and_matrix_stress (__main__.Integration.test_07_large_pipe_and_matrix_stress) ... ok
+test_08_five_million_sort (__main__.Integration.test_08_five_million_sort) ... ok
+test_09_progress_lost_update (__main__.Integration.test_09_progress_lost_update) ... ok
+test_10_partial_process_launch_cleanup (__main__.Integration.test_10_partial_process_launch_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.392s
+
+OK
+python3 tests/test_animation.py
+test_demo_size_limits (__main__.AnimationTests.test_demo_size_limits) ... ok
+test_normal_timing_and_animated_output_match (__main__.AnimationTests.test_normal_timing_and_animated_output_match) ... ok
+test_real_blocks_cover_uneven_rows_once_in_all_modes (__main__.AnimationTests.test_real_blocks_cover_uneven_rows_once_in_all_modes) ... ok
+test_sort_animation_local_and_coordinator_runs (__main__.AnimationTests.test_sort_animation_local_and_coordinator_runs) ... ok
+test_sort_handles_uneven_and_singleton_chunks (__main__.AnimationTests.test_sort_handles_uneven_and_singleton_chunks) ... ok
+test_terminal_grid_redraws_in_color (__main__.AnimationTests.test_terminal_grid_redraws_in_color) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.631s
+
+OK
+test_large_pipe_transfers (__main__.ProcessChecks.test_large_pipe_transfers) ... ok
+test_partial_launch_cleanup (__main__.ProcessChecks.test_partial_launch_cleanup) ... ok
+test_sorted_chunks_with_duplicates (__main__.ProcessChecks.test_sorted_chunks_with_duplicates) ... ok
+test_uneven_rows_and_distinct_children (__main__.ProcessChecks.test_uneven_rows_and_distinct_children) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.458s
+
+OK

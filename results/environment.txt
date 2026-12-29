@@ -1,0 +1,5 @@
+Linux-6.18.64-x86_64-with-glibc2.41
+gcc (Debian 14.2.0-19) 14.2.0
+online=9 available=9 ids=0,1,2,3,4,5,6,7,8
+seed=42 repetitions=3
+worker counts: unique supported values from 1,2,4,N
