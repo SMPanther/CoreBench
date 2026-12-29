@@ -36,7 +36,6 @@ static void *run_worker(void *arg) {
     return NULL;
 }
 int thread_run(const Job *job, int workers, const Cpus *cpus, Trace *trace) {
-    if (job->task != MATRIX) { errno = EINVAL; return -1; }
     Team team = {.job = job, .cpus = cpus, .workers = workers};
     pthread_t *ids = allocate(workers, sizeof *ids);
     Worker *args = allocate(workers, sizeof *args);
@@ -59,6 +58,7 @@ int thread_run(const Job *job, int workers, const Cpus *cpus, Trace *trace) {
         if (args[i].err) { errno = args[i].err; perror("thread affinity"); failed = 1; }
     }
     if (team.completed != job->n) { fprintf(stderr, "Incomplete progress count\n"); failed = 1; }
+    if (!failed) finish_sort(job, workers);
     if (sem_destroy(&team.release)) fatal("release destroy");
 destroy_arrived:
     if (sem_destroy(&team.arrived)) fatal("arrival destroy");
