@@ -1,4 +1,4 @@
-"""Rebuild the report for the supplied run. Edit team.json for team details."""
+"""Rebuild the standalone benchmark summary for the supplied run. Edit team.json for team details."""
 import csv
 import json
 from pathlib import Path
@@ -14,7 +14,7 @@ root=Path(__file__).resolve().parents[1]
 team=json.loads((root/'report/team.json').read_text())
 with (root/'results/summary.csv').open() as f:
     data=list(csv.DictReader(f))
-out=root/'report/Project_5_Report.pdf'
+out=root/'report/Benchmark_Summary.pdf'
 c=Canvas(str(out),pagesize=A4)
 c.setTitle('Parallel Matrix Multiplication Benchmark')
 c.setAuthor('UCP CSCS3551 | Project 5')

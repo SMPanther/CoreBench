@@ -9,7 +9,7 @@ CoreBench runs the same input three ways: on one thread, in child processes, and
 
 *An 8 × 8 run on eight workers. Match a row’s color to its worker on the right. The last line confirms the result passed.*
 
-[Set up](#set-up) · [First run](#first-run) · [Animations](#animations) · [Troubleshooting](#troubleshooting) · [Benchmark results](#benchmark-results)
+[Project report (PDF)](report/CoreBench_Project_Documentation.pdf) · [Set up](#set-up) · [First run](#first-run) · [Animations](#animations) · [Troubleshooting](#troubleshooting) · [Benchmark results](#benchmark-results)
 
 ## Set up
 
@@ -188,7 +188,7 @@ To repeat the benchmark on your machine and keep the original measurements:
 python3 tests/benchmark.py --out my-results --repeats 3
 ```
 
-The benchmark covers the distinct supported worker counts among 1, 2, 4 and the available CPU count. The [raw timings](results/raw.csv), [median timings and speedups](results/summary.csv), and [lab report](report/Project_5_Report.pdf) document the run.
+The benchmark covers the distinct supported worker counts among 1, 2, 4 and the available CPU count. The [raw timings](results/raw.csv), [median timings and speedups](results/summary.csv), and [10-page project report](report/CoreBench_Project_Documentation.pdf) document the run.
 
 ## Tests
 
