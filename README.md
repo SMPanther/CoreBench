@@ -188,7 +188,7 @@ To repeat the benchmark on your machine and keep the original measurements:
 python3 tests/benchmark.py --out my-results --repeats 3
 ```
 
-The benchmark covers the distinct supported worker counts among 1, 2, 4 and the available CPU count. The [raw timings](results/raw.csv), [median timings and speedups](results/summary.csv), and [10-page project report](report/CoreBench_Project_Documentation.pdf) document the run.
+The benchmark covers the distinct supported worker counts among 1, 2, 4 and the available CPU count. The [raw timings](results/raw.csv), [median timings and speedups](results/summary.csv), and [12-page project report](report/CoreBench_Project_Documentation.pdf) document the run. Pages 11–12 of the report show how workers return their results and graph the measured speedups.
 
 ## Tests
 
